@@ -1,5 +1,7 @@
 'use client';
 
+import { buildSpeedUpPrice } from '@/lib/game/speed-up';
+import { useFeature } from '@/components/game/Features';
 import { ArrowRight, Building2, Flower2, Hammer, LandPlot, Maximize2, Minus, Move, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -409,6 +411,7 @@ const priceText = (kind: DecorKind) => (DECOR[kind].coins ? tr('{0} ТрансК
 const materialsText = (m: Materials) => MATERIAL_IDS.filter((id) => m[id]).map((id) => tr('{0} т {1}', m[id], tx(MATERIALS[id].label).toLowerCase())).join(', ');
 
 function ConstructionCard({ c, canBuild, progress, leftMin }: { c: NonNullable<PlotData['construction']>; canBuild: boolean; progress: number; leftMin: number }) {
+  const speedUp = useFeature('build_speedup');
   const def = BUILDINGS[c.type];
   const anyMissing = Object.keys(c.missing).length > 0;
   return (
@@ -423,6 +426,8 @@ function ConstructionCard({ c, canBuild, progress, leftMin }: { c: NonNullable<P
           <div>
             <div className="font-semibold">{tr('Строи се')}</div>
             <div className="text-sm text-mist-400">{leftMin > 0 ? tr('готово след {0}', duration(leftMin)) : tr('завършва…')}</div>
+            {/* 1.4: finish it at once for ТрансКоин (any member, from their own). */}
+            {speedUp && leftMin > 1 && <ActionButton action={{ type: 'speedUpBuild', buildId: c.id }} className="btn-gold mt-2 px-3 py-1.5 text-xs" confirm={tr('Да завършим строежа веднага за {0} TC от твоите?', buildSpeedUpPrice(leftMin * 60_000))}>{tr('Завърши веднага · {0} TC', buildSpeedUpPrice(leftMin * 60_000))}</ActionButton>}
           </div>
         </div>
       ) : (

@@ -160,6 +160,8 @@ export const FEATURES = {
   city_cafe: '1.4',
   road_wave: '1.4',
   convoy_hour: '1.4',
+  // 1.4: finish a running construction on the plot at once for ТрансКоин.
+  build_speedup: '1.4',
   item_wants: '1.4',
   rumors: '1.4',
   duo_week: '1.4',
@@ -241,6 +243,8 @@ export const FEATURES = {
   tournaments: '1.3.2.4',
   // 1.3.3 „Жп линия“: the players' own freight trains on real rail lines (/game/trains).
   trains: '1.3.3',
+  // 1.3.3: the train booster in the shop (+25 % on train orders for 24 h).
+  train_boost: '1.3.3',
   // 1.4 „Коледна нощ“: the December season (its pass, tasks and „Дядо Коледа на пътищата“).
   christmas_night: '1.4',
   // 1.4 „Пътна служба“: real passes close in winter; salt and sand loads open them for everyone.

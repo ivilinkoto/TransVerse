@@ -86,7 +86,7 @@ export async function ShopView({ cancelled = false }: { cancelled?: boolean }) {
   // 1.2.4 Black Friday (27–30 November): −30% on most items and a paint sold only then.
   const friday = !!features.black_friday && isBlackFriday(now);
   const priced = <T extends { id: string; price: number }>(i: T) => ({ ...i, price: shopPrice(i.id as Parameters<typeof shopPrice>[0], i.price, v2, now, friday) });
-  const visible = SHOP_ITEMS.filter((i) => !i.v2 || v2);
+  const visible = SHOP_ITEMS.filter((i) => (!i.v2 || v2) && (!i.feature || !!(features as Record<string, boolean>)[i.feature]));
   const offers = v2 ? weeklyOffers(now) : [];
   const vipColorsNow = v2 ? [...VIP_COLORS, vipMonthColor(now)] : VIP_COLORS;
   const depotOptions = v2 ? (await db.select({ id: depots.id, city: cities.nameBg }).from(depots).innerJoin(cities, eq(cities.id, depots.cityId)).where(eq(depots.companyId, company.id))).map((d) => ({ id: d.id, label: tx(d.city) })) : [];

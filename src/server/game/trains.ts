@@ -10,8 +10,7 @@ import { and, eq, inArray, like, sql, type SQL } from 'drizzle-orm';
 import { featureLive } from '@/lib/game/features';
 import {
   cannotTake, conditionOf, grossFor, runCounts, TRAIN_CONTRACTS, weeklyContracts, hireFee, lineFits, LOCOS, rentalFor, runWear, trainRepairCents, ordersAt, pathsFrom, payFor, pullOver, RAIL_LINES, RAIL_TERMINALS, runCost, runLegs, terminal, trainLimits, TRAINS, WAGONS, wagonCount, wagonsFor, wagonsValue,
-  type LocoId, type RailPath, type Train, type TrainLine, type TrainOrder, type TrainRun, type WagonType,
-} from '@/lib/game/trains';
+  type LocoId, type RailPath, type Train, type TrainLine, type TrainOrder, type TrainRun, type WagonType, TRAIN_BOOST } from '@/lib/game/trains';
 import { countryOpen } from '@/lib/geo/scope';
 import { LICENCES, missingLicences, railLicences, type LicenceId } from '@/lib/game/licences';
 import type { Database, DbOrTx, Tx } from '@/server/db/client';
@@ -370,6 +369,9 @@ async function depart(tx: Tx, train: Train, path: RailPath, order: TrainOrder | 
     const owner = await account(tx, hire.ownerId);
     await post(tx, owner.id, [{ category: 'train_hire', amountCents: hire.feeCents, description: t('Влакът ти е нает: {0} → {1}', from, to), idempotencyKey: `train-hire-fee:${train.id}:${now.getTime()}` }]);
   }
+  // 1.3.3: the train booster of the one who runs the order (+25 %).
+  const [boost] = order ? await tx.select({ value: jobState.value }).from(jobState).where(eq(jobState.key, `train-boost:${hire?.payerId ?? train.ownerId}`)) : [];
+  const boosted = !!boost && new Date((boost.value as { until: string }).until) > now;
   const run: TrainRun = {
     lines: path.lines,
     stops: path.stops,
@@ -383,7 +385,7 @@ async function depart(tx: Tx, train: Train, path: RailPath, order: TrainOrder | 
     goods: order?.goods ?? null,
     tons: order?.tons ?? 0,
     grossTons: plan.gross,
-    payCents: order ? payFor(order, company) : 0,
+    payCents: order ? Math.round(payFor(order, company) * (boosted ? 1 + TRAIN_BOOST.share : 1)) : 0,
     costCents: plan.cost.total,
     ...(hire?.ownerId ? { hirerId: hire.payerId, hireFeeCents: hire.feeCents } : {}),
   };

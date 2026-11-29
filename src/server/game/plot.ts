@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { buildSpeedUpPrice } from '@/lib/game/speed-up';
 import { and, asc, eq, gt, inArray, lte, or, sql } from 'drizzle-orm';
 import { rewardCents } from '@/lib/game/economy';
 import { featureDate, featureLive, type FeatureId } from '@/lib/game/features';
@@ -45,7 +46,7 @@ import { announceBuild } from '@/server/discord/announce';
 import { fail } from './errors';
 import { addFeed } from './feed';
 import { postTreasury } from './finance';
-import { notifyMembers, requirePermission } from './membership';
+import { membershipOf, notifyMembers, requirePermission } from './membership';
 import { shipperName } from './names';
 import { broadcast, logActivity, notify } from './notify';
 import { addChronicle } from './chronicle';
@@ -403,6 +404,28 @@ export async function startConstruction(db: Database, actorId: string, buildId: 
 }
 
 /** Worker: finishes the constructions whose time is up — the building's level and its effect. */
+/** 1.4: a member finishes the company's running construction at once, paying ТрансКоин from their own (src/lib/game/speed-up.ts). */
+export async function speedUpBuild(db: Database, userId: string, buildId: string, now = new Date()) {
+  const price = await db.transaction(async (tx) => {
+    const m = await membershipOf(tx, userId);
+    if (!m) fail('no_company', tr('Не си в компания.'));
+    const [build] = await tx.select().from(companyBuilds).where(and(eq(companyBuilds.id, buildId), eq(companyBuilds.organizationId, m!.company.id), eq(companyBuilds.status, 'building'))).for('update');
+    if (!build || !build.endsAt) fail('build_not_found', tr('Строежът не е намерен или вече е готов.'), 404);
+    const left = build!.endsAt!.getTime() - now.getTime();
+    if (left <= 60_000) fail('almost_done', tr('Строежът завършва до минута.'));
+    const price = buildSpeedUpPrice(left);
+    const [building] = await tx.select({ type: companyBuildings.type }).from(companyBuildings).where(eq(companyBuildings.id, build!.buildingId));
+    const label = BUILDINGS[building!.type as BuildingType].label;
+    await postCoins(tx, userId, { amount: -price, reason: 'shop', description: tr('Ускоряване на строежа: {0}', label), idempotencyKey: `build-speed-up:${build!.id}` }, { requireFunds: true });
+    await tx.update(companyBuilds).set({ endsAt: now }).where(eq(companyBuilds.id, build!.id));
+    const [me] = await tx.select({ name: users.username }).from(users).where(eq(users.id, userId));
+    await addFeed(tx, { organizationId: m!.company.id, kind: 'build', text: tr('{0} ускори строежа на „{1}“', me?.name ?? '', label) }, now);
+    return price;
+  });
+  await finishConstructions(db, now);
+  return { price };
+}
+
 export async function finishConstructions(db: Database, now = new Date()) {
   const due = await db.select({ id: companyBuilds.id }).from(companyBuilds).where(and(eq(companyBuilds.status, 'building'), lte(companyBuilds.endsAt, now))).limit(100);
   for (const { id } of due) {

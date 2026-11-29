@@ -1658,3 +1658,16 @@ c80719ff87	Link Discord from Settings and you get roles according to your level 
 9935452b00	Share a big load with the company — the members drive it in parts and if everything arrives on time, everyone gets +10 %. Every day at 12:00 the “Load of the day” comes out: better paid and with a 2,000 lv bonus if it arrives on time.	Поделись крупным грузом с компанией — участники повезут его по частям, и если всё прибудет вовремя, каждый получит +10 %. Каждый день в 12:00 появляется «Груз дня»: лучше оплачивается и с бонусом 2 000 лв., если прибудет вовремя.
 f7127cf77f	The server: levels for writing and talking with /ранг and /топ (a reward in the game at every tenth level), a quiz about the cities and roads, a picture of the week contest, the most active company (money for the treasury), a voice channel and a treasury report for every company, “➕ Създай стая”, auto-moderation, verification of new members, penalty appeals, /помощ for players and for the team.	Сервер: уровни за сообщения и голос с /ранг и /топ (награда в игре на каждом десятом уровне), викторина о городах и дорогах, конкурс на снимок недели, самая активная компания (деньги в казну), голосовой канал и отчёт о казне для каждой компании, «➕ Създай стая», автомодерация, проверка новых участников, обжалование наказаний, /помощ для игроков и для команды.
 44d6057622	Load of the day: every day from 12:00 one load between two big cities (250–900 km) with ×1.6 pay and +2,000 lv on an on-time delivery; it is taken only whole, by the first. At the top of Orders and in Discord in #товар-на-деня with a “Take” button.	Груз дня: каждый день с 12:00 один груз между двумя крупными городами (250–900 км) с оплатой ×1,6 и +2 000 лв. при доставке вовремя; берётся только целиком, первым желающим. Вверху Заказов и в Discord в #товар-на-деня с кнопкой «Взять».
+8e5b38090e	+25% of the pay of every order you run by train (your own or a hired one) for 24 hours.	+25% к оплате каждого заказа, который ты везёшь поездом (своим или арендованным), на 24 часа.
+7bb6fb2eab	{0} sped up the construction of „{1}“	{0} ускорил строительство «{1}»
+1cf65b40c8	Train booster	Бустер для поездов
+bd528ec082	Train booster · 24 hours	Бустер для поездов · 24 часа
+e28e172da1	In the shop, with the boosters: +25% of the pay of every order you run by train — your own or a hired one — for 24 hours (300 TransCoin).	В магазине, среди бустеров: +25% к оплате каждого заказа, который ты везёшь поездом — своим или арендованным, — на 24 часа (300 ТрансКоинов).
+dcb7125300	Finish the construction now for {0} TC of yours?	Завершить строительство сейчас за {0} TC из твоих?
+2253ef563f	While a building is going up, any member can finish it at once for TransCoin of their own — the price depends on the time left.	Пока здание строится, любой участник может завершить его сразу за свои ТрансКоины — цена зависит от оставшегося времени.
+c64cc5f47b	Finish now · {0} TC	Завершить сейчас · {0} TC
+59349877a0	Finish the construction now	Завершить строительство сразу
+5e7b1b90d0	You are not in a company.	Ты не в компании.
+613ee72544	The construction finishes within a minute.	Строительство завершится в течение минуты.
+64ff52f0fb	The construction was not found or is already done.	Строительство не найдено или уже завершено.
+ab5dee708c	Speeding up the construction: {0}	Ускорение строительства: {0}
