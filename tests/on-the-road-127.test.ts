@@ -63,10 +63,11 @@ describe('1.2.7 escort and ratings', () => {
 
 describe('1.2.7 on the road', () => {
   it('two trucks on the same lane, opposite ways: „👋 Махни“; both wave — points and the private chat', async () => {
-    const a = await newPlayer('Sofia');
-    const b = await newPlayer('Plovdiv');
-    await accept(a.userId, (await makeContract('Sofia', 'Plovdiv')).id);
-    await accept(b.userId, (await makeContract('Plovdiv', 'Sofia')).id);
+    // A lane of its own: a trip left running on a busy lane by another test could be the one met.
+    const a = await newPlayer('Vratsa');
+    const b = await newPlayer('Montana');
+    await accept(a.userId, (await makeContract('Vratsa', 'Montana')).id);
+    await accept(b.userId, (await makeContract('Montana', 'Vratsa')).id);
     const [w] = await db().select().from(roadWaves).where(eq(roadWaves.bId, a.userId));
     expect(w).toBeTruthy();
     const before = await points(a.userId);
