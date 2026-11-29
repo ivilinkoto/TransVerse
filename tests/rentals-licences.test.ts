@@ -1,4 +1,5 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
+import { featureLive } from '@/lib/game/features';
 import { afterAll, describe, expect, it } from 'vitest';
 import { RENTAL_BUYOUT_DELIVERIES, rentalBuyoutCents } from '@/lib/game/catalog';
 import { serviceState } from '@/lib/game/economy';
@@ -115,7 +116,8 @@ describe('company licences', () => {
     expect(await code(buyCompanyLicence(db(), owner.userId, 'international'))).toBe('insufficient_treasury');
     await fund((await accountOf(owner.userId)).id, 10_000_00, `test:licence:${owner.userId}`);
     await depositToTreasury(db(), owner.userId, 10_000);
-    expect(await code(buyCompanyLicence(db(), owner.userId, 'rail'))).toBe('licence_unavailable');
+    // The rail licence is sold once the trains are out (1.3.3, 4 Dec): before that it is unavailable.
+    if (!featureLive('trains', new Date())) expect(await code(buyCompanyLicence(db(), owner.userId, 'rail'))).toBe('licence_unavailable');
     await buyCompanyLicence(db(), owner.userId, 'international');
     expect(await code(buyCompanyLicence(db(), owner.userId, 'international'))).toBe('licence_owned');
     const [spent] = await db().select().from(treasuryEntries).where(and(eq(treasuryEntries.organizationId, org.id), eq(treasuryEntries.category, 'company_licence')));

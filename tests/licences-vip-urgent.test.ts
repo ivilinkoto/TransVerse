@@ -1,4 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm';
+import { featureLive } from '@/lib/game/features';
 import { afterAll, describe, expect, it } from 'vitest';
 import { contractCountries, requiredLicences } from '@/lib/game/licences';
 import { gameDurationMinutes } from '@/lib/game/schedule';
@@ -51,7 +52,10 @@ describe('licences in the game', () => {
     expect(await code(buyLicence(db(), p.userId, 'international'))).toBe('level');
     await db().update(users).set({ level: 3 }).where(eq(users.id, p.userId));
     expect(await code(buyLicence(db(), p.userId, 'customs'))).toBe('licence_prerequisite');
-    expect(await code(buyLicence(db(), p.userId, 'rail'))).toBe('licence_unavailable');
+    // The rail licence is sold once the trains are out (1.3.3, 4 Dec): before that it is unavailable.
+    const rail = await code(buyLicence(db(), p.userId, 'rail'));
+    if (featureLive('trains', new Date())) expect(rail).not.toBe('licence_unavailable');
+    else expect(rail).toBe('licence_unavailable');
     await fund(account.id, 2_000_00);
     expect(await code(buyLicence(db(), p.userId, 'international'))).toBe('insufficient_funds');
     await fund(account.id, 10_000_00);
