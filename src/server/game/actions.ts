@@ -79,7 +79,7 @@ import { hashIp } from '@/server/game/referrals';
 import { payOffLease } from '@/server/game/leasing';
 import { bonusSchema, payBonus } from '@/server/game/bonuses';
 import { setCompanyLivery, setLivery } from '@/server/game/livery';
-import { buyDelivered, cancelBuild, expandPlot, likePlot, moveBuilding, orderMaterials, placeBuilding, placeDecor, removeDecor, startConstruction, upgradeBuilding } from '@/server/game/plot';
+import { buyDelivered, cancelBuild, expandPlot, likePlot, moveBuilding, orderMaterials, placeBuilding, placeDecor, removeDecor, speedUpBuild, startConstruction, upgradeBuilding } from '@/server/game/plot';
 import { BUILDING_TYPES, DECOR_KINDS, type BuildingType, type DecorKind } from '@/lib/game/plot';
 import { borrowOrgVehicle, buyOrgVehicle, NOTE_MAX, returnOrgVehicle, sellOrgVehicle, setOrgVehicleNote } from '@/server/game/company-fleet';
 import { pinCompanyMessage, toggleReaction } from '@/server/game/chat-extras';
@@ -199,6 +199,7 @@ export const Action = z.discriminatedUnion('type', [
   z.object({ type: z.literal('buyMaterialsDelivered'), buildId: id }),
   z.object({ type: z.literal('startConstruction'), buildId: id }),
   z.object({ type: z.literal('cancelBuild'), buildId: id }),
+  z.object({ type: z.literal('speedUpBuild'), buildId: id }),
   z.object({ type: z.literal('likePlot'), organizationId: id }),
   z.object({ type: z.literal('placeDecor'), kind: z.enum(DECOR_KINDS as [DecorKind, ...DecorKind[]]), x: tile, y: tile }),
   z.object({ type: z.literal('removeDecor'), decorId: id }),
@@ -582,6 +583,7 @@ const ACTION_FEATURE: Partial<Record<string, FeatureId>> = {
   orderMaterials: 'company_plot',
   buyMaterialsDelivered: 'company_plot',
   startConstruction: 'company_plot',
+  speedUpBuild: 'build_speedup',
   cancelBuild: 'company_plot',
   likePlot: 'plot_guests',
   placeDecor: 'plot_decor',
@@ -798,6 +800,8 @@ export async function runAction(db: Database, user: { id: string; role: string; 
     case 'cancelBuild':
       await cancelBuild(db, user.id, input.buildId);
       return { ok: true };
+    case 'speedUpBuild':
+      return { ok: true, ...(await speedUpBuild(db, user.id, input.buildId)) };
     case 'placeDecor':
       return { ok: true, id: (await placeDecor(db, user.id, input.kind, input.x, input.y)).id };
     case 'removeDecor':

@@ -597,3 +597,6 @@ export function weeklyContracts(week: string, open: (country: string) => boolean
 
 /** Whether a run counts for a contract: loaded, between its two terminals (either way). */
 export const runCounts = (c: Pick<TrainContract, 'a' | 'b'>, run: Pick<TrainRun, 'from' | 'to' | 'orderId'>) => !!run.orderId && ((run.from === c.a && run.to === c.b) || (run.from === c.b && run.to === c.a));
+
+/** 1.3.3: the train booster from the shop — this share of an order's pay on top, for runs that leave while it is on. */
+export const TRAIN_BOOST = { share: 0.25, hours: 24 } as const;

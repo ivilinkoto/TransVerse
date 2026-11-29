@@ -46,3 +46,14 @@ export const BOOSTERS = { moneyShare: 0.5 } as const;
  * wins where both run; they do not add up). Bought again, it runs longer.
  */
 export const COMPANY_BOOST = { coins: 900, hours: 24, share: 0.25 } as const;
+
+/**
+ * 1.4: a running construction on the company plot can be finished at once with
+ * ТрансКоин (any member pays from their own). The price follows the minutes left.
+ */
+export const BUILD_SPEED_UP = { minutesPerCoin: 6, minCoins: 10 } as const;
+
+/** What finishing a construction with `msLeft` to go costs (TC). */
+export function buildSpeedUpPrice(msLeft: number): number {
+  return Math.max(BUILD_SPEED_UP.minCoins, Math.ceil(Math.max(0, msLeft) / 60_000 / BUILD_SPEED_UP.minutesPerCoin));
+}

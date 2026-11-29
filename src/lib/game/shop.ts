@@ -13,7 +13,7 @@ export const SHOP_CATEGORIES: Record<ShopCategory, string> = {
   account: 'Профил',
 };
 
-export type ShopItemId = 'vip_7' | 'vip_30' | 'vip_90' | 'gift_vip_30' | 'xp_boost_24h' | 'money_boost_24h' | 'toll_free_24h' | 'instant_repair' | 'instant_relocate' | 'custom_plate' | 'paint' | 'paint_pumpkin' | 'paint_christmas' | 'paint_cherry' | 'paint_easter' | 'paint_blackfriday' | 'paint_retro70' | 'paint_retro80' | 'paint_retro90' | 'truck_part' | 'trailer_part' | 'rename' | 'case_silver' | 'case_gold' | 'gift_case' | 'move_depot';
+export type ShopItemId = 'vip_7' | 'vip_30' | 'vip_90' | 'gift_vip_30' | 'xp_boost_24h' | 'money_boost_24h' | 'toll_free_24h' | 'instant_repair' | 'instant_relocate' | 'custom_plate' | 'paint' | 'paint_pumpkin' | 'paint_christmas' | 'paint_cherry' | 'paint_easter' | 'paint_blackfriday' | 'paint_retro70' | 'paint_retro80' | 'paint_retro90' | 'truck_part' | 'trailer_part' | 'rename' | 'case_silver' | 'case_gold' | 'gift_case' | 'move_depot' | 'train_boost_24h';
 
 /** The retro collection (v1.5): three paints of past decades; all three earn a badge. */
 export const RETRO = {
@@ -36,6 +36,8 @@ export interface ShopItem {
   v2?: boolean;
   /** Sold only during this holiday (what was bought stays). */
   seasonal?: 'halloween' | 'christmas' | 'spring' | 'easter' | 'black_friday';
+  /** Sold once this feature is out (FEATURES; the staff see it earlier). */
+  feature?: string;
 }
 
 export const SHOP_ITEMS: ShopItem[] = [
@@ -46,6 +48,8 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'xp_boost_24h', category: 'boost', label: '×2 опит · 24 часа', description: 'Двоен опит от доставки за 24 часа. Не влияе на сезонните точки.', price: 120 },
   // 1.3.2.2: boosters for the money side.
   { id: 'money_boost_24h', category: 'boost', label: '+50% пари · 24 часа', description: '+50% от заплащането на всеки курс за 24 часа — за всички твои камиони. Извън тавана на бонусите.', price: 250 },
+  // 1.3.3: +25 % on the orders run by train (own or hired) for 24 hours.
+  { id: 'train_boost_24h', category: 'boost', label: 'Бустер за влаковете · 24 часа', description: '+25% от заплащането на всяка поръчка, която караш с влак (собствен или нает), за 24 часа.', price: 300, feature: 'train_boost' },
   { id: 'toll_free_24h', category: 'boost', label: 'Без пътни такси · 24 часа', description: 'Никакви пътни такси по курсовете на всички твои камиони за 24 часа.', price: 150 },
   { id: 'instant_repair', category: 'service', label: 'Моментален ремонт', description: 'Собствен камион (и ремаркето му) до 100% без разход на лв.', price: 40, needs: 'vehicle' },
   { id: 'instant_relocate', category: 'service', label: 'Моментално преместване', description: 'Свободен камион (с ремаркето) веднага в друг град от товарния пазар.', price: 60, needs: 'vehicle_city' },

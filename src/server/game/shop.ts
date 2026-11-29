@@ -1,4 +1,5 @@
 import { BLACK_FRIDAY, blackFridayCoins, isBlackFriday } from '@/lib/game/prewinter';
+import type { FeatureId } from '@/lib/game/features';
 import { isRarePlate } from '@/lib/game/plates';
 import { randomUUID } from 'node:crypto';
 import { and, eq, isNull, like, sql } from 'drizzle-orm';
@@ -76,6 +77,7 @@ export async function buyShopItem(db: Database, userId: string, input: ShopPurch
     // 1.2.3: the new shop — its own VIP prices, items and the weekly offers (−25 %).
     const v2 = await featureFor(tx, userId, 'shop_v2', now);
     if (item!.v2 && !v2) fail('not_released', tr('Това идва със следващото обновление.'), 403);
+    if (item!.feature && !(await featureFor(tx, userId, item!.feature as FeatureId, now))) fail('not_released', tr('Това идва със следващото обновление.'), 403);
     const friday = isBlackFriday(now) && (await featureFor(tx, userId, 'black_friday', now));
     let price = shopPrice(item!.id as ShopItemId, item!.price, v2, now, friday);
     let summary = item!.label;
@@ -103,6 +105,16 @@ export async function buyShopItem(db: Database, userId: string, input: ShopPurch
       case 'money_boost_24h': {
         const until = extend(user!.moneyBoostUntil, DAY, now);
         await tx.update(users).set({ moneyBoostUntil: until }).where(eq(users.id, userId));
+        summary = tr('{0} (до {1})', item!.label, until.toLocaleString(intlLocale(), { timeZone: 'Europe/Sofia' }));
+        break;
+      }
+      case 'train_boost_24h': {
+        // Kept in job_state (`train-boost:<user>`); extended when bought again.
+        const key = `train-boost:${userId}`;
+        const [row] = await tx.select({ value: jobState.value }).from(jobState).where(eq(jobState.key, key)).for('update');
+        const was = (row?.value as { until?: string } | undefined)?.until;
+        const until = extend(was ? new Date(was) : null, DAY, now);
+        await tx.insert(jobState).values({ key, value: { until: until.toISOString() }, updatedAt: now }).onConflictDoUpdate({ target: jobState.key, set: { value: { until: until.toISOString() }, updatedAt: now } });
         summary = tr('{0} (до {1})', item!.label, until.toLocaleString(intlLocale(), { timeZone: 'Europe/Sofia' }));
         break;
       }
