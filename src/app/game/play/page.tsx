@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui';
 import { PLAY_GROUP_NAMES, SECTIONS_V3, visibleTabs } from '@/components/game/nav';
@@ -63,7 +62,6 @@ export default async function PlayPage() {
   await initLocale();
   const ctx = await gameContext();
   const { user, now, features } = ctx;
-  if (!features.simple_menu) redirect(features.nav_v2 ? '/game/rewards' : '/game/missions');
   const has = (f: FeatureId) => !!features[f];
   const holiday = [isHalloween(now) && 'halloween', isChristmas(now) && 'christmas', isMarta(now) && 'marta', isSpring(now) && 'spring', isEaster(now) && 'easter'].filter(Boolean).join(',') || null;
   const section = SECTIONS_V3.find((s) => s.key === 'compete')!;

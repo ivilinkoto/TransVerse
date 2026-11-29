@@ -70,7 +70,7 @@ export async function recordWeeklyLane(tx: Tx, f: { userId: string; tag: string 
   if (!first) return false;
   await tx.insert(userBadges).values({ userId: f.userId, badge: WEEKLY_LANE.badge, awardedAt: at }).onConflictDoNothing();
   await postCoins(tx, f.userId, { amount: WEEKLY_LANE.coins, reason: 'challenge', description: t('Договор на седмицата · място {0}', n + 1), idempotencyKey: `weekly-lane-win:${week}:${f.userId}` });
-  await notify(tx, f.userId, 'achievement', () => t('Договор на седмицата: място {0}!', n + 1), () => t('Значка „Договор на седмицата“ и {0}.', coinsAsMoney(WEEKLY_LANE.coins)), '/game/compete');
+  await notify(tx, f.userId, 'achievement', () => t('Договор на седмицата: място {0}!', n + 1), () => t('Значка „Договор на седмицата“ и {0}.', coinsAsMoney(WEEKLY_LANE.coins)), '/game/leaderboards');
   return true;
 }
 
