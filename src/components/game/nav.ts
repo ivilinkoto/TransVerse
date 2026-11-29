@@ -219,51 +219,6 @@ export function sectionFor(pathname: string, has: (feature: FeatureId) => boolea
 /** Sections the menus list in the usual way (the inventory is drawn on its own). */
 export const LISTED_SECTIONS = SECTIONS.filter((s) => s.key !== 'inventory');
 
-// ── 1.2.2 „Лесен път“: the simpler menu (feature nav_v2) ────────────────
-
-/** Pages that move to „Награди“ in the new menu (everything the player collects). */
-const REWARD_PAGES = ['/game/missions', '/game/pass', '/game/seasons', '/game/events', '/game/big-run'];
-/** The three pages „Автопарк“ shows in its row; the others wait behind „Още ▾“ (and move into each truck's menu next). */
-const FLEET_CORE = ['/game/fleet', '/game/staff', '/game/market'];
-
-/**
- * The new menu: five places — Начало, Курсове (orders and the map on one row),
- * Награди (inventory, missions, the season pass, events), Автопарк (trucks,
- * drivers, buying) and „Още“ (company, competitions, the rest). Built from
- * SECTIONS, so a page added there shows up here too.
- */
-export const SECTIONS_V2: NavSection[] = (() => {
-  const by = (k: NavSection['key']) => SECTIONS.find((s) => s.key === k)!;
-  const map = by('map');
-  const jobs = by('jobs');
-  const inventory = by('inventory');
-  const compete = by('compete');
-  const fleet = by('fleet');
-  const moved = (compete.tabs ?? []).filter((t) => REWARD_PAGES.includes(t.href)).map((t) => ({ ...t, group: undefined, minLevel: undefined, core: true }));
-  return [
-    by('home'),
-    { ...jobs, label: 'Курсове', tabs: [jobs.tabs![0]!, ...(map.tabs ?? []), ...jobs.tabs!.slice(1)] },
-    { ...inventory, href: '/game/rewards', label: 'Награди', tabs: [{ href: '/game/rewards', label: 'Всичко', core: true }, inventory.tabs![0]!, ...moved, ...inventory.tabs!.slice(1).map((t) => ({ ...t, core: false }))] },
-    {
-      ...fleet,
-      tabs: [
-        ...FLEET_CORE.map((href) => ({ ...(fleet.tabs ?? []).find((t) => t.href === href)!, core: true })),
-        ...(fleet.tabs ?? []).filter((t) => !FLEET_CORE.includes(t.href)).map((t) => ({ ...t, core: false })),
-      ],
-    },
-    by('company'),
-    {
-      ...compete,
-      // A start page with every page as a card; the row keeps the start, the rankings and the league.
-      href: '/game/compete',
-      tabs: [
-        { href: '/game/compete', label: 'Всичко', core: true },
-        ...(compete.tabs ?? []).filter((t) => !REWARD_PAGES.includes(t.href)).map((t) => ({ ...t, core: ['/game/leaderboards', '/game/league'].includes(t.href) || !!t.holiday })),
-      ],
-    },
-  ];
-})();
-
 // ── 1.3.2 „Просто“: one menu of five places (feature simple_menu) ─────────
 
 /** A page in the new menu: where it is and whether it is one of the few always in the row. */
@@ -370,9 +325,8 @@ export const PLAY_GROUP_NAMES = ['Сега', ...PLAY_GROUPS.map((g) => g.name)];
 /** The account pages of the avatar menu in the new menu (the rest are found with the search). */
 export const ACCOUNT_MENU_V3 = ACCOUNT_MENU.filter((i) => !['/game/mentor', '/game/updates'].includes(i.href));
 
-/** The sections for this viewer: „Просто“ with simple_menu, then the 1.2.2 menu with nav_v2, the old one otherwise. */
-export const navSections = (has: (feature: FeatureId) => boolean = () => true) => (has('simple_menu') ? SECTIONS_V3 : has('nav_v2') ? SECTIONS_V2 : SECTIONS);
+/** The sections of the menu: „Просто“ (1.3.2) — out for everyone; the older menus are gone. */
+export const navSections = (_has?: (feature: FeatureId) => boolean) => SECTIONS_V3;
 
 /** The sections the main menu shows itself (the rest are in „Още“); the inventory/„Награди“ is drawn on its own. */
-export const mainKeys = (has: (feature: FeatureId) => boolean = () => true): NavSection['key'][] =>
-  has('simple_menu') ? ['home', 'jobs', 'fleet', 'company', 'compete'] : has('nav_v2') ? ['home', 'jobs', 'fleet'] : ['home', 'jobs', 'fleet', 'map'];
+export const mainKeys = (_has?: (feature: FeatureId) => boolean): NavSection['key'][] => ['home', 'jobs', 'fleet', 'company', 'compete'];
